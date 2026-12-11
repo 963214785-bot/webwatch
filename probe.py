@@ -152,16 +152,23 @@ def save_highlighted(r_html, cands, out_path, url, top):
         f'[{i}] {c["sel"]}</span>'
         for i, c in enumerate(picked, 1)
     )
-    banner = soup.new_tag("div")
-    banner["style"] = (
-        "position:fixed;top:0;left:0;right:0;z-index:999999;"
-        "background:#111;color:#fff;font:13px/1.6 monospace;"
-        "padding:8px 12px;max-height:40%;overflow:auto;"
+    if soup.body is None:
+        return None
+
+    # 踩过的坑：一开始用 banner.string = legend 来塞这段 HTML，
+    # BeautifulSoup 会把 <span> 当纯文本转义掉 —— 打开页面看到的是
+    # 一堆 "<span style=..." 源码。要塞 HTML 就得用 .append(片段)。
+    from html import escape as _esc
+    banner_html = (
+        '<div style="position:fixed;top:0;left:0;right:0;z-index:999999;'
+        'background:#111;color:#eee;font:13px/1.7 monospace;'
+        'padding:8px 12px;max-height:45%;overflow:auto;'
+        'white-space:pre-wrap;word-break:break-all">'
+        f'目标页: {_esc(url)}<br><br>{legend}'
+        '</div>'
     )
-    banner.string = f"目标页: {url}\n\n{legend}"
-    banner["style"] += "white-space:pre-wrap;"
-    if soup.body:
-        soup.body.insert(0, banner)
+    banner_el = BeautifulSoup(banner_html, "html.parser").div
+    soup.body.insert(0, banner_el)
 
     html = str(soup)
     with open(out_path, "w", encoding="utf-8") as f:
