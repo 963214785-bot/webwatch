@@ -1,0 +1,37 @@
+# 网页变化监控 —— 配置
+#
+# 整份文件就是「要盯哪些页面、盯它的哪一块」。
+# 标准 JSON，但允许整行 # 注释（行尾注释不支持，注释放单独一行）。
+#
+# 字段说明：
+#   name      名字，推送时显示
+#   url       要抓的地址
+#   selector  CSS 选择器，圈出要盯的那块。留空 = 整页正文
+#             不知道填什么？先跑 python probe.py <url>，它会列候选
+#   ignore    正则列表，比对前先抹掉这些内容（时间戳、浏览数、广告位）
+#   must_have 页面里必须具备这个字符串，否则当成抓取失败
+#             用来防「被重定向到首页了还当成没变化」
+#   mode      text（默认，比纯文本）或 json（按字段比）
+#   enabled   false 就是暂停这个项
+
+{
+  "watches": [
+
+    {
+      "name": "国务院首页要闻",
+      "url": "https://www.gov.cn/",
+      "selector": ".main div",
+      "ignore": ["\\d+\\s*次"],
+      "must_have": "国务院",
+      "enabled": true
+    },
+
+    {
+      "name": "example.com（对照，验证链路）",
+      "url": "https://example.com/",
+      "selector": "body",
+      "enabled": false
+    }
+
+  ]
+}

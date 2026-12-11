@@ -1,0 +1,20 @@
+services:
+  webwatch:
+    build: .
+    container_name: webwatch
+    restart: always
+    # 一台 1.7G 内存的小机器还要跑别的东西，给个上限
+    mem_limit: 256m
+    environment:
+      # none / serverchan / webhook / email
+      # 没配就只打印不推送 —— 一上来别让人以为漏了通知
+      - NOTIFY=${NOTIFY:-none}
+      - SERVERCHAN_KEY=${SERVERCHAN_KEY:-}
+      - WEBHOOK_URL=${WEBHOOK_URL:-}
+      - GAP_SECONDS=3
+    volumes:
+      # state 存「上次看到的什么样」。丢了的话下一轮会重建成基线，
+      # 不会误报，但会丢一次比对的上下文，所以还是存着。
+      - ./state:/app/state
+      # 配置改完不用重建镜像，重启容器就行
+      - ./watch.json:/app/watch.json:ro

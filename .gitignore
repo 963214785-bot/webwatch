@@ -1,0 +1,23 @@
+# 运行产生的状态（上次看到的什么样）
+state/
+
+# 探选择器时生成的预览页
+probe-*.html
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本地配置：真实的监控目标 + 推送密钥
+.env
+watch.json.bak*
+
+# 编辑器
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
