@@ -1,0 +1,51 @@
+name: test
+
+# 有测试但没人跑，等于没有。
+# 这个 workflow 只跑离线测试 —— 联网的那部分（test_smoke.py）不进 CI：
+# GitHub 的 runner 在国外，访问 gov.cn 这类站要么慢要么直接不通，
+# 测出来的红叉是网络问题不是代码问题，只会让人习惯性忽略 CI。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 装依赖
+        run: pip install --quiet beautifulsoup4 certifi
+
+      - name: 语法检查
+        run: python -m compileall -q . && echo "语法 OK"
+
+      - name: 配置能解析吗
+        # watch.json 带 # 注释，不是标准 JSON。
+        # 这一步专门验「注释剥得掉、字段读得出来」——
+        # 今天就是因为某处直接 json.load 而挂了三次。
+        run: |
+          python -c "
+          import main
+          ws = main.load_watches()
+          print(f'读到 {len(ws)} 个监控项')
+          for w in ws:
+              assert 'url' in w, f'缺 url: {w}'
+              assert w.get('name'), f'缺 name: {w}'
+          assert len(ws) > 0, 'watch.json 里没有 watches'
+          print('配置 OK')
+          "
+
+      - name: 离线自测
+        run: python test_core.py

@@ -2,6 +2,8 @@
 
 > 盯住网页上的一小块，变了就微信告诉你。
 
+[![test](https://github.com/963214785-bot/webwatch/actions/workflows/test.yml/badge.svg)](https://github.com/963214785-bot/webwatch/actions/workflows/test.yml)
+
 ![运行过程](docs/screenshot-terminal.png)
 
 上面是真实跑出来的三段日志：第一次建基线（不推送）、第二次页面没变（不推送）、
